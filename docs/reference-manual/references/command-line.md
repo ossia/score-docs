@@ -42,11 +42,30 @@ This is useful if for instance the score has audio plug-ins that take some time 
 orchestral plug-ins with large sound banks.
 
 ```bash
-$ ossia-score --autoplay filename --wait delay_in_seconds
+$ ossia-score --autoplay filename --wait-autoplay delay_in_seconds
 
 # For example:
-$ ossia-score --autoplay /home/oscar/my-score.score --wait 5
+$ ossia-score --autoplay /home/oscar/my-score.score --wait-autoplay 5
 ```
+
+The delay starts once the score is loaded: score loads the file immediately, then waits before playing.
+
+`--wait` is the former name of `--wait-autoplay` and is still accepted, so existing command lines keep working. Versions up to 3.9.0 only know `--wait`.
+
+### Loading a score on startup after some delay
+This is useful when score starts at boot, before the devices the score uses are available: cameras, audio
+interfaces or network shares that appear a few seconds after the system starts. A device that is not there when the
+score loads may not be found until score restarts.
+
+```bash
+$ ossia-score filename --wait-load delay_in_seconds
+
+# For example, wait 10 seconds, load, then play 2 seconds later:
+$ ossia-score --autoplay /home/oscar/my-score.score --wait-load 10 --wait-autoplay 2
+```
+
+`--wait-load` holds back the whole startup: loading the file, then autoplay and startup scripts, which still count their
+`--wait-autoplay` delay from the end of the load. It is available in versions newer than 3.9.0.
 
 ### Loading score without showing the GUI
 ```bash
@@ -70,13 +89,13 @@ $ ossia-score --no-restore
 ### Running a startup script
 
 ```bash
-ossia-score --no-gui --wait 2 /path/to/project.score --script /path/to/setup.js
+ossia-score --no-gui --wait-autoplay 2 /path/to/project.score --script /path/to/setup.js
 ossia-score --no-gui --script 'console.log("ready"); Qt.exit(0);'
 ```
 
 `--script` can be repeated. An existing file path takes precedence over inline JavaScript; `.mjs` files are imported as ES modules and an exported `initialize()` function is called when present. Other script files are evaluated as JavaScript. Quote inline code so the shell does not interpret it.
 
-Scripts run after the document has loaded, or against a new empty document when no score was supplied. `--wait N` adds a non-negative, whole-second delay before startup scripts and autoplay. There is also a short startup scheduling delay; this is not a precise synchronization clock.
+Scripts run after the document has loaded, or against a new empty document when no score was supplied. `--wait-autoplay N` (formerly `--wait N`, still accepted) adds a non-negative, whole-second delay before startup scripts and autoplay; `--wait-load N` delays the load itself, before that. There is also a short startup scheduling delay; this is not a precise synchronization clock.
 
 Supplying `--script` bypasses the start screen and normal session restoration. A missing/unreadable script exits with status 2; an evaluation or module-initialization error exits with status 3. A successful script does not automatically quit: use `Qt.exit(code)` when a batch task is finished. Autoplay and scripts are both scheduled after startup; do not rely on their relative order to finish setup before playback.
 
