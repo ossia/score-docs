@@ -47,7 +47,7 @@ Fulldome modes render fisheye-style output for dome projection workflows.
 
 Texture projection modes include:
 
-- Texture coordinates: use mesh UVs.
+- Texture coordinates: use mesh UVs. On a mesh from a glTF file the picture is upside down: see [how to correct it]({{ site.baseurl }}/processes/scene-instancing-materials.html#picture-orientation).
 - Spherical: generate spherical coordinates.
 - View-space: project from view position.
 - Barycentric: show triangle barycentric coordinates.
