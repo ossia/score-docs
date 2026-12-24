@@ -256,10 +256,24 @@ Textures coming from other nodes' render targets are premultiplied. On a 2D `ima
 | `SAMPLERATE` | `float` | Audio sample rate. |
 | `isf_FragNormCoord` | `vec2` | Current normalized fragment coordinate. |
 | `isf_FragCoord` | `vec4` | Platform-corrected fragment coordinate. |
-| `clipSpaceCorrMatrix` | `mat4` | Clip-space correction matrix for custom vertex shaders. |
+| `clipSpaceCorrMatrix` | `mat4` | Clip-space correction of the graphics API. `isf_vertShaderFinish()` applies it: an ISF [vertex shader](#vertex-shader) does not use it. |
 | `MSAA_SAMPLES` | `int` | Sample count of the render target the pass draws into. |
 
 `DATE` and `SAMPLERATE` (the audio engine's sample rate) are set in every shader family, single-pass ISF included.
+
+## Vertex shader
+
+An ISF shader can have a vertex shader of its own. Its `main()` calls `isf_vertShaderInit()` first and `isf_vertShaderFinish()` last:
+
+```glsl
+void main() {
+    isf_vertShaderInit();
+    gl_Position.xy *= 0.5;
+    isf_vertShaderFinish();
+}
+```
+
+`isf_vertShaderInit()` sets `gl_Position` to the fullscreen quad and `isf_FragNormCoord` to the same position from 0 to 1. Between the two calls, work in OpenGL clip space: `x` and `y` from -1 to 1, `y` up. `isf_vertShaderFinish()` maps `gl_Position` to the clip space of the graphics API in use; without it the picture is upside down on Vulkan, Metal and Direct3D. Do not multiply by `clipSpaceCorrMatrix` or flip `y` as well: that would apply the correction twice. This differs from [raw raster]({{ site.baseurl }}/reference/languages/raw-raster.html), where `main()` multiplies by `clipSpaceCorrMatrix` itself.
 
 ## Outputs
 
