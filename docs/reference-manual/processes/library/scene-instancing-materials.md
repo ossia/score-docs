@@ -32,6 +32,25 @@ Wire replacement Base Color Tex, Metal Rough Tex, Normal Tex or Emissive Tex inp
 
 Use this after [[Asset Loader]] to put a live texture on an imported model. A material can be shared by several objects, so overriding it changes all objects that use it.
 
+## A cabled picture is upside down {#picture-orientation}
+
+glTF counts texture coordinates from the top of the picture, *score*'s own shapes such as Cube count them from the bottom. Which of the two shows a cabled image, video or shader the right way up depends on what reads the picture:
+
+| The picture is cabled into | glTF mesh | Cube |
+|---|---|---|
+| **PBR Mesh** or **Material Override**, drawn by a scene renderer such as `classic_pbr` | upright | upside down |
+| [[Model display]] with *Texture coordinates*, or a [[Render Pipeline]] shader that reads it with `IMG_NORM_PIXEL` | upside down | upright |
+
+The textures that a glTF file brings itself are always upright in a scene renderer.
+
+To correct it, put the **Flip V** shader of the library (`GLSL_shaders/basic/filter`) on the cable:
+
+```text
+Picture → Flip V → Texture In [Model Display]
+```
+
+In a shader of your own, flip the coordinate instead: `IMG_NORM_PIXEL(tex, vec2(uv.x, 1.0 - uv.y))`. Do not use `texture()` for this: which way up it reads an image input depends on the graphics API. See [Coordinates and stage conventions]({{ site.baseurl }}/reference/languages/glsl.html#coordinates-and-stage-conventions).
+
 ## Instancer
 
 Repeat a scene mesh using per-instance data. Connect the prototype to Scene In and instance data to Transforms, optionally Colors and Custom. Set Format to match the transform buffer: `mat4`, `trs` or `translation`, and set Count to the number of instances.
