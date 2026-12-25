@@ -43,8 +43,10 @@ The patterns, for held notes 1-2-3 from the lowest:
 | **Low Up** | 1-2-1-3: the lowest note between each of the others |
 | **High Up** | 3-1-3-2: the highest note between each of the others |
 | **As played** | the notes in the order their keys were pressed |
+| **Up/Down by octave** | with **Octave** at 2 and **Octave mode** at Above: 1-2-3, the same an octave above, then back; the first and the last step once |
+| **Down/Up by octave** | the same, from the last note of the highest octave |
 
-With **Octave** above 1, Forward, Backward, F->B, B->F, Random and As played play the whole pattern, then the whole pattern again in each added octave: above first, then below with **Both**. Up/Down, Down/Up, Converge, Diverge, Low Up and High Up instead run through all the notes of all the octaves as one set, from the lowest; a pitch that is both a held note and an octave copy of another plays once. **Chord** adds the octave copies to the chord.
+With **Octave** above 1, Forward, Backward, F->B, B->F, Random and As played play the whole pattern, then the whole pattern again in each added octave: above first, then below with **Both**. Up/Down, Down/Up, Converge, Diverge, Low Up and High Up instead run through all the notes of all the octaves as one set, from the lowest; a pitch that is both a held note and an octave copy of another plays once. Up/Down by octave and Down/Up by octave play the held notes in one octave, then in the next, starting from the lowest octave for Up/Down and from the highest for Down/Up. This differs from Up/Down and Down/Up when the held notes span an octave or more: the octaves then overlap, and a pitch found in two of them plays once for each; with **Octave** at 1 they play the same steps. **Chord** adds the octave copies to the chord.
 
 Despite its label, **Rate** is a duration, not hertz. In synchronized mode, steps fall on the musical grid. In free mode, the duration is converted to a grid spacing at the current tempo; this process still schedules its steps through the musical-grid mechanism rather than acting as an independent wall-clock timer.
 
